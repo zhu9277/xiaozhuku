@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI 工具导航 - 汇聚优质人工智能工具，发现、整理、收录你的 AI 工具箱。" />
+  <title>AI 工具导航 | 发现优质人工智能工具</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-logo">⚡</span>
+        <span class="brand-name">AI 导航站</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#tools" class="active">工具库</a>
+        <a href="#categories">分类</a>
+        <button class="btn btn-primary btn-sm" id="openAddBtn">＋ 录入 AI 工具</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-badge">🚀 已收录 <span id="totalCount">0</span> 款 AI 工具</div>
+      <h1 class="hero-title">发现更好用的 <span class="gradient-text">AI 工具</span></h1>
+      <p class="hero-sub">覆盖对话、写作、绘画、代码、视频、办公等多元场景，一站式发现并管理你的 AI 工具箱。</p>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="searchInput" placeholder="搜索 AI 工具，如：聊天、绘画、ChatGPT…" autocomplete="off" />
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong id="statCategories">0</strong><span>分类</span></div>
+        <div class="stat"><strong id="statTools">0</strong><span>工具</span></div>
+        <div class="stat"><strong id="statFavorites">0</strong><span>今日推荐</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工具区 -->
+  <main class="container" id="tools">
+    <section class="section" id="categories">
+      <div class="section-head">
+        <h2 class="section-title">按分类浏览</h2>
+        <button class="btn btn-outline btn-sm" id="filterAll">全部</button>
+      </div>
+      <div class="category-pills" id="categoryPills"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">全部工具 <span class="count-badge" id="shownCount">0</span></h2>
+      </div>
+      <div class="tool-grid" id="toolGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <p>😕 没有找到匹配的 AI 工具</p>
+        <p class="empty-sub">换个关键词试试，或点击右上角录入一个新工具。</p>
+        <button class="btn btn-primary" id="emptyAddBtn">＋ 录入 AI 工具</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>⚡ AI 工具导航 · 让好用的 AI 工具触手可及</p>
+      <p class="footer-sub">发现 · 整理 · 分享，数据保存在本地浏览器。</p>
+    </div>
+  </footer>
+
+  <!-- 录入弹窗 -->
+  <div class="modal-overlay" id="modal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>录入 AI 工具</h3>
+        <button class="modal-close" id="closeModal" aria-label="关闭">✕</button>
+      </div>
+      <form id="toolForm" novalidate>
+        <div class="form-row">
+          <label for="fName">工具名称 <span class="req">*</span></label>
+          <input type="text" id="fName" placeholder="如：ChatGPT" />
+        </div>
+        <div class="form-row">
+          <label for="fUrl">官网链接 <span class="req">*</span></label>
+          <input type="url" id="fUrl" placeholder="如：https://chat.openai.com" />
+        </div>
+        <div class="form-row">
+          <label for="fCategory">分类 <span class="req">*</span></label>
+          <select id="fCategory"></select>
+        </div>
+        <div class="form-row">
+          <label for="fIcon">图标（表情符号，可选）</label>
+          <input type="text" id="fIcon" placeholder="如：🤖" maxlength="4" />
+        </div>
+        <div class="form-row">
+          <label for="fDesc">简介</label>
+          <textarea id="fDesc" rows="3" placeholder="一句话介绍这个 AI 工具…"></textarea>
+        </div>
+        <div class="form-row form-actions">
+          <button type="button" class="btn btn-outline" id="cancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary">提交收录</button>
+        </div>
+        <p class="form-err" id="formErr" hidden></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- 确认删除弹窗 -->
+  <div class="modal-overlay" id="deleteModal" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h3>删除工具</h3>
+      </div>
+      <p class="modal-body">确定要删除「<span id="delName"></span>」吗？删除后不可恢复。</p>
+      <div class="form-row form-actions">
+        <button class="btn btn-outline" id="cancelDelete">取消</button>
+        <button class="btn btn-danger" id="confirmDelete">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
